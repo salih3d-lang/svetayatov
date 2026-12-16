@@ -38,3 +38,32 @@ input[type=range]{accent-color:var(--teal);width:100%;cursor:pointer;margin:0;he
 footer{text-align:center;margin:35px auto 22px;color:var(--gray);font:italic 16px var(--serif)}
 @media(max-width:620px){main{margin-top:24px}.alpha{grid-template-columns:repeat(4,minmax(0,1fr))}.extra>.letter{width:25%}.letter{padding:8px 0}.brand{font-size:23px}header>div{padding:14px 5%}.narrow{font-size:13px}.nav a{font-size:14px}.lbl{font-size:12px}}
 @media(max-height:650px){.seal{width:130px;height:132px}.big{font-size:78px}.player{margin:20px auto}.nav{margin-top:16px;padding-top:12px}#play{margin-top:15px}footer{margin-top:20px}}
+
+/* Учебные значки признаков букв */
+:root{--qalqalah:#176fb2;--nonjoin:#b85032;--lunar:#4f4e80;--solar:#a86516}
+.letter{gap:4px}
+.rules{display:flex;align-items:center;justify-content:center;gap:4px;height:16px;line-height:0;pointer-events:none}
+.rule{display:inline-block;flex:0 0 auto}
+.rule-q{width:8px;height:8px;border-radius:50%;background:var(--qalqalah)}
+.rule-n{width:7.6px;height:7.6px;border-radius:1px;background:var(--nonjoin);transform:rotate(45deg)}
+.rule-lunar,.rule-solar{width:15px;height:15px;color:var(--lunar)}
+.rule-solar{color:var(--solar)}
+.rule svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* Легенда под алфавитом */
+.legend{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.legend-title{font:700 11px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#925725;margin:0 0 12px}
+.legend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.legend-item{display:flex;align-items:center;gap:10px;min-width:0}
+.legend-icon{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center}
+.legend-text{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:1px;font-size:14px;line-height:1.35;color:var(--ink);min-width:0}
+.legend-term{font-weight:600}
+.legend-letters{font:normal 19px/1.2 Hafs,'Traditional Arabic','Noto Naskh Arabic',serif;direction:rtl;unicode-bidi:isolate;white-space:nowrap;color:var(--gray)}
+.legend-note{max-width:800px;margin:12px 0 0;color:var(--gray);font-size:13px;line-height:1.45}
+.legend-ar{font:normal 18px/1 Hafs,'Traditional Arabic','Noto Naskh Arabic',serif;direction:rtl;unicode-bidi:isolate;white-space:nowrap;color:var(--ink)}
+@media(max-width:620px){
+  .legend-grid{grid-template-columns:1fr;gap:11px}
+  .legend{margin-top:20px;padding-top:16px}
+  .legend-text{font-size:13px}
+  .legend-letters{font-size:18px}
+}
