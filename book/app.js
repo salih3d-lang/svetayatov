@@ -22,7 +22,10 @@
   const contentsBtn = $("contentsBtn");
   const tocClose = $("tocClose");
   const fullscreenBtn = $("fullscreenBtn");
+  const zoomBtn = $("zoomBtn");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const phonePortrait = window.matchMedia("(orientation: portrait) and (max-width: 480px)");
+  const phoneLandscape = window.matchMedia("(orientation: landscape) and (max-width: 950px) and (max-height: 520px)");
   const SPINNER = '<span class="spinner"></span>';
 
   let index = 0;
@@ -31,18 +34,65 @@
   let hintTimer = 0;
   let player = null;
   let playingButton = null;
+  let readingZoom = false;
+  let lastTapTime = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
 
-  /* Keep the page sized to the actual free area on phones with dynamic browser bars. */
+  /* The page normally fits the whole free area. In portrait reading mode it
+     becomes larger, and in phone landscape it always fills the screen width. */
   function fitPage() {
-    const r = viewer.getBoundingClientRect();
-    const byWidth = r.width - 20;
-    const byHeight = (r.height - 22) * (1240 / 1754);
-    const w = Math.max(150, Math.min(860, byWidth, byHeight));
+    const cs = getComputedStyle(viewer);
+    const byWidth = viewer.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const byHeight = (viewer.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * (1240 / 1754);
+    let w;
+    if (phoneLandscape.matches) w = byWidth;
+    else if (readingZoom && phonePortrait.matches) w = Math.min(780, byWidth * 1.7);
+    else w = Math.max(150, Math.min(860, byWidth, byHeight));
     frame.style.width = `${Math.floor(w)}px`;
   }
   if ("ResizeObserver" in window) new ResizeObserver(fitPage).observe(viewer);
-  window.addEventListener("resize", fitPage, { passive: true });
-  window.addEventListener("orientationchange", () => setTimeout(fitPage, 120), { passive: true });
+
+  function syncZoomUi() {
+    const on = readingZoom && phonePortrait.matches;
+    document.body.classList.toggle("is-zoomed", on);
+    if (zoomBtn) {
+      zoomBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      const label = on ? "Показать страницу целиком" : "Увеличить страницу для чтения";
+      zoomBtn.setAttribute("aria-label", label);
+      zoomBtn.title = label;
+    }
+  }
+
+  function toggleReadingZoom() {
+    if (!phonePortrait.matches) return;
+    readingZoom = !readingZoom;
+    syncZoomUi();
+    viewer.scrollTop = 0;
+    viewer.scrollLeft = 0;
+    fitPage();
+    requestAnimationFrame(() => {
+      viewer.scrollTop = 0;
+      viewer.scrollLeft = 0;
+    });
+  }
+
+  function onViewportModeChange() {
+    if (readingZoom && !phonePortrait.matches) readingZoom = false;
+    syncZoomUi();
+    viewer.scrollTop = 0;
+    viewer.scrollLeft = 0;
+    fitPage();
+  }
+  window.addEventListener("resize", onViewportModeChange, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(onViewportModeChange, 120), { passive: true });
+  if (phonePortrait.addEventListener) {
+    phonePortrait.addEventListener("change", onViewportModeChange);
+    phoneLandscape.addEventListener("change", onViewportModeChange);
+  } else if (phonePortrait.addListener) {
+    phonePortrait.addListener(onViewportModeChange);
+    phoneLandscape.addListener(onViewportModeChange);
+  }
 
   function clampPage(n) {
     return Math.max(0, Math.min(pages.length - 1, n));
@@ -179,6 +229,9 @@
     updateTocCurrent();
 
     if (animate && direction) hideHint();
+    viewer.scrollTop = 0;
+    viewer.scrollLeft = 0;
+    lastTapTime = 0;
     if (history.replaceState) history.replaceState(null, "", `#p=${p.n}`);
     else location.hash = `p=${p.n}`;
     document.body.dataset.page = String(p.n);
@@ -271,17 +324,32 @@
     }
   });
 
-  /* Horizontal swipe; vertical gestures stay available for browser zoom/scroll. */
+  /* Horizontal swipe / double tap. While magnified, the gesture pans the sheet
+     instead of switching pages. */
   viewer.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (event.target.closest && event.target.closest(".listen-btn")) return;
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
   viewer.addEventListener("pointerup", (event) => {
     if (!swipe || event.pointerId !== swipe.id) return;
     const dx = event.clientX - swipe.x;
     const dy = event.clientY - swipe.y;
+    const distance = Math.hypot(dx, dy);
     swipe = null;
-    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) go(dx < 0 ? 1 : -1);
+    if (distance <= 12) {
+      const now = performance.now();
+      if (phonePortrait.matches && now - lastTapTime < 350 && Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 36) {
+        lastTapTime = 0;
+        toggleReadingZoom();
+      } else {
+        lastTapTime = now;
+        lastTapX = event.clientX;
+        lastTapY = event.clientY;
+      }
+      return;
+    }
+    if (!document.body.classList.contains("is-zoomed") && Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) go(dx < 0 ? 1 : -1);
   });
   viewer.addEventListener("pointercancel", () => { swipe = null; });
 
@@ -289,6 +357,8 @@
     const n = indexFromHash();
     if (n !== index) show(n);
   });
+
+  if (zoomBtn) zoomBtn.addEventListener("click", toggleReadingZoom);
 
   /* Optional presentation mode, where supported by the browser. */
   if (document.fullscreenEnabled && fullscreenBtn) {
@@ -307,6 +377,7 @@
     });
   }
 
+  syncZoomUi();
   fitPage();
   show(indexFromHash(), { animate: false });
   hintTimer = setTimeout(hideHint, 6500);
