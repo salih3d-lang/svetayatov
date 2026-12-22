@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4145">
+  <meta name="color-scheme" content="light">
+  <title>Книга · Свет аятов</title>
+  <meta name="description" content="Книга «Свет аятов. Учимся читать вместе» — все 21 страница в удобном просмотре для телефона и компьютера.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Свет аятов. Учимся читать вместе">
+  <meta property="og:description" content="Книга для обучения чтению на арабском: 28 букв и хамза, 6 уроков.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="images/01.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="pages.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#viewer">К странице книги</a>
+
+  <header class="topbar">
+    <a class="brand" href="../makhraj/" aria-label="Свет аятов — перейти к алфавиту">
+      <svg viewBox="-25 -25 50 50" aria-hidden="true"><g fill="none" stroke="#e6c691" stroke-width="1.55"><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(0)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(45)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(90)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(135)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(180)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(225)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(270)"/><path d="M6 0L13 -5L23 0L13 5Z" transform="rotate(315)"/></g><circle r="2.2" fill="#e6c691"/></svg>
+      <span>Свет аятов</span>
+    </a>
+    <div class="topcenter" aria-hidden="true">Учимся читать вместе</div>
+    <div class="actions">
+      <button class="iconbtn" id="fullscreenBtn" type="button" hidden aria-label="Во весь экран" title="Во весь экран">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      </button>
+      <button class="contentsbtn" id="contentsBtn" type="button" aria-haspopup="dialog" aria-controls="toc">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6.5" height="6.5" rx="1.2"/><rect x="11.5" y="2" width="6.5" height="6.5" rx="1.2"/><rect x="2" y="11.5" width="6.5" height="6.5" rx="1.2"/><rect x="11.5" y="11.5" width="6.5" height="6.5" rx="1.2"/></svg>
+        <span>Содержание</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+
+  <main class="viewer" id="viewer" tabindex="-1" aria-label="Книга «Свет аятов. Учимся читать вместе»">
+    <div class="page-frame" id="pageFrame">
+      <img id="pageImage" src="images/01.webp" width="1240" height="1754" alt="Обложка книги «Свет аятов. Учимся читать вместе»." draggable="false" decoding="async" fetchpriority="high">
+      <div class="hotspots" id="hotspots" role="group" aria-label="Прослушивание букв на странице" hidden></div>
+      <div class="loader" id="pageLoader" aria-hidden="true"><span class="spinner"></span></div>
+    </div>
+    <p class="hint" id="hint" aria-hidden="true">Листайте свайпом <span>← →</span></p>
+  </main>
+
+  <footer class="controls">
+    <button class="navbtn prevbtn" id="prevBtn" type="button" aria-label="Предыдущая страница">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>Назад</span>
+    </button>
+    <div class="page-status">
+      <div class="page-title" id="pageTitle" aria-live="polite" aria-atomic="true">Обложка</div>
+      <div class="page-count" aria-live="off"><span id="pageNo">1</span><span class="slash">/</span><span>21</span></div>
+    </div>
+    <button class="navbtn nextbtn" id="nextBtn" type="button" aria-label="Следующая страница">
+      <span>Далее</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </footer>
+
+  <dialog class="toc" id="toc" aria-labelledby="tocTitle">
+    <div class="tochead">
+      <div>
+        <div class="toc-kicker">Книга · 21 страница</div>
+        <h2 id="tocTitle">Страницы</h2>
+      </div>
+      <button class="closebtn" id="tocClose" type="button" aria-label="Закрыть содержание">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tocscroll" id="tocScroll">
+      <div class="tocgrid" id="tocGrid"></div>
+    </div>
+    <div class="tocfooter">
+      <a href="book.pdf" download="Свет_аятов_книга.pdf">Скачать PDF</a>
+      <span aria-hidden="true">·</span>
+      <a href="../makhraj/">Алфавит и произношение</a>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="nojs">Для листания страниц включите JavaScript. Или <a href="book.pdf">скачайте книгу в PDF</a>.</div>
+  </noscript>
+</body>
+</html>
